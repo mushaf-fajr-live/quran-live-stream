@@ -17,7 +17,9 @@ the wall-clock time and not the length we asked for.
 Prints one machine-readable line:
     CHAIN_RESULT {"source_start":..,"requested":..,"measured_end":..,"next_offset":..}
 """
-import argparse, array, json, math, os, subprocess, sys
+import argparse, array, glob, json, math, os, subprocess, sys
+
+FADE = 2.5
 
 SR = 1000  # correlation rate
 
@@ -52,6 +54,41 @@ def probe_duration(path):
     out = subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries',
                                    'format=duration', '-of', 'csv=p=0', path]).strip()
     return float(out)
+
+def ensure_media(audio='audio.m4a', bed='bed.mp4'):
+    """Build the joined audio and the looped visual bed if they are not in the checkout."""
+    if not os.path.exists(audio):
+        with open('al.txt', 'w') as f:
+            f.write("file 'a1.m4a'\nfile 'a2.m4a'\n")
+        subprocess.check_call(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0',
+                               '-i', 'al.txt', '-c', 'copy', audio])
+        print('built %s (%.3f s)' % (audio, probe_duration(audio)))
+    if not os.path.exists(bed):
+        segs = sorted(glob.glob('seg/b*.mp4'))
+        if not segs:
+            sys.exit('no seg/b*.mp4 to build the bed from')
+        inputs = []
+        for s in segs:
+            inputs += ['-i', s]
+        fg = []
+        for i, s in enumerate(segs):
+            fg.append('[%d:v]fps=30,setsar=1[v%d]' % (i, i))
+        prev = 'v0'
+        acc = probe_duration(segs[0])
+        for i in range(1, len(segs)):
+            d = probe_duration(segs[i])
+            off = max(0.0, acc - FADE)
+            out = 'x%d' % i
+            fg.append('[%s][v%d]xfade=transition=fade:duration=%s:offset=%s[%s]'
+                      % (prev, i, FADE, round(off, 3), out))
+            prev = out
+            acc = acc + d - FADE
+        fg.append('[%s]copy[bed]' % prev)
+        subprocess.check_call(['ffmpeg', '-y', '-v', 'error'] + inputs +
+                              ['-filter_complex', ';'.join(fg), '-map', '[bed]',
+                               '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '700k',
+                               '-pix_fmt', 'yuv420p', '-g', '60', '-r', '30', bed])
+        print('built %s (%.3f s)' % (bed, probe_duration(bed)))
 
 def audio_stream_duration(path):
     """Exact length of the audio actually in the file (sum of packet durations)."""
@@ -113,6 +150,7 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
 
+    ensure_media(a.audio, a.bed)
     audio_dur = probe_duration(a.audio)
     if a.offset >= audio_dur:
         sys.exit('offset %.2f is past the end of the timeline (%.2f s)' % (a.offset, audio_dur))

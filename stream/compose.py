@@ -107,7 +107,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dir', default='.')
     ap.add_argument('--duration', type=float, default=40)
-    ap.add_argument('--out', default='test1080.mp4')
+    ap.add_argument('--out', default='live.mp4')
     ap.add_argument('--ass', default='stream1080.ass')
     ap.add_argument('--bed', default='bed1080.mp4')
     a = ap.parse_args()

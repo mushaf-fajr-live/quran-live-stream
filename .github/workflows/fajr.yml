@@ -26,6 +26,9 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: Stream 25 minutes to Facebook, then exit
         env:
           FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}

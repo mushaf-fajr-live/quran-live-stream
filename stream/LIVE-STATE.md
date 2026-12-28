@@ -39,3 +39,15 @@ Cost of one hour, measured 28 Dec 2026: about 61 runner minutes for a run that r
 minutes are free.
 
 Facebook stays at scheduled sessions and is not part of this loop.
+
+## First comment: agreed sequence
+
+- 29 Dec: run the hour by hand exactly as today, first comment via the iframe route, read both
+  messages back.
+- 30 Dec, only if the 29th went clean: build the OAuth route (Google Cloud project,
+  `youtube.force-ssl`, one consent by the channel owner, refresh token as a repo secret, a workflow
+  step that posts the two messages seconds after the encoder connects). Switch only after a posted
+  comment has been read back from the live chat.
+- The OAuth pricing must answer two things: exactly what is granted, and what the daily hour does if
+  the refresh token is revoked or expires. If the answer is "the comment silently stops", the step
+  needs a check that notices a missing comment, not a step that fails quietly.

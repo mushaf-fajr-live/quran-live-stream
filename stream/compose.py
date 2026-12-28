@@ -88,7 +88,7 @@ def probe(p):
     return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p]).strip())
 
 def build_bed(out='bed1080.mp4'):
-    segs = sorted(glob.glob('seg1080/b*.mp4'))
+    segs = sorted(glob.glob('seg/b*.mp4'))
     inputs = []
     for s in segs: inputs += ['-i', s]
     fg = []; prev = 'v0'; acc = probe(segs[0])

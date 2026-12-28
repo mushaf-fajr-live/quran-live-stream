@@ -1,12 +1,19 @@
 name: fajr-live
 
 # Renders the portrait stream on the runner and, when asked, streams it to the page.
-# One dispatch does everything: no local render, no chunking.
+# Two ways to use it:
+#   render only  -> the file is kept as a run artifact named "live"
+#   stream only  -> downloads that artifact and streams it (about three minutes)
+#   render+stream-> renders, keeps the artifact, then streams in the same job
 on:
   workflow_dispatch:
     inputs:
+      render:
+        description: "Render the file first"
+        type: boolean
+        default: true
       stream:
-        description: "Also stream it to Facebook after rendering"
+        description: "Stream to Facebook (after rendering, or from the last artifact)"
         type: boolean
         default: false
       duration:
@@ -39,11 +46,36 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fc-match "Noto Naskh Arabic" || true
 
-      - name: Compose and stream
+      - name: Render
+        if: ${{ inputs.render }}
+        run: |
+          set -euo pipefail
+          time python3 stream/compose.py --dir stream --duration "${{ inputs.duration }}"
+          ls -lh stream/live.mp4
+
+      - name: Keep the rendered file
+        if: ${{ inputs.render }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live
+          path: stream/live.mp4
+          retention-days: 2
+
+      - name: Fetch the last rendered file
+        if: ${{ !inputs.render }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download --name live --dir stream
+          ls -lh stream/live.mp4
+
+      - name: Stream
+        if: ${{ inputs.stream }}
         env:
           FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
         run: |
           set -euo pipefail
-          if [ "${{ inputs.stream }}" = "true" ]; then FLAG="--stream"; else FLAG=""; fi
-          time python3 stream/compose.py --dir stream --duration "${{ inputs.duration }}" $FLAG
-          ls -lh stream/live.mp4
+          ffmpeg -hide_banner -loglevel warning -nostdin -re -t "${{ inputs.duration }}" -i stream/live.mp4 \
+            -c copy -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}"
+          echo "stream ended cleanly at $(date -u +%H:%M:%S) UTC"

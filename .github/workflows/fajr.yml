@@ -1,0 +1,44 @@
+name: fajr-live
+
+# This workflow only runs when someone presses "Run workflow" on the Actions tab.
+# No schedule is active. To give it a time, uncomment the two lines marked CRON
+# and check them again every two weeks: GitHub disables scheduled workflows on
+# repositories with no activity for 60 days, so a silent repo stops firing.
+on:
+  workflow_dispatch:
+  # CRON: uncomment the next two lines to run on a schedule
+  # schedule:
+  #   - cron: '17 3 * * *'   # 03:17 UTC = 05:17 Cairo (Egypt is UTC+2 in winter). Cron is always UTC.
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check the secret exists
+        env:
+          FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
+        run: |
+          if [ -z "${FB_STREAM_KEY}" ]; then
+            echo "FB_STREAM_KEY is empty: add it under Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Stream 25 minutes to Facebook, then exit
+        env:
+          FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
+        run: |
+          set -euo pipefail
+          # One continuous 25-minute file: الرحمن then يس then a closing card.
+          # -re sends it at real time, -t 1500 is only a safety cut.
+          # No looping anywhere: the file itself is the full broadcast.
+          ffmpeg -hide_banner -loglevel warning -nostdin \
+            -re -t 1500 \
+            -i video/mushaf_alfajr_25min.mp4 \
+            -c:v libx264 -preset veryfast -b:v 400k -maxrate 500k -bufsize 1000k \
+            -pix_fmt yuv420p -g 30 -r 15 \
+            -c:a aac -b:a 64k -ar 44100 -ac 2 \
+            -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}"
+          echo "stream ended cleanly at $(date -u +%H:%M:%S) UTC"

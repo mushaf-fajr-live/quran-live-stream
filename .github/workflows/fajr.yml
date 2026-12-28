@@ -36,12 +36,13 @@ jobs:
           set -euo pipefail
           # One continuous 25-minute file: الرحمن then يس then a closing card.
           # -re sends it at real time, -t 1500 is only a safety cut.
+          # Facebook refuses a 15 fps ingest ("Too low FPS"), so push 30 fps with a 2s keyframe interval.
           # No looping anywhere: the file itself is the full broadcast.
           ffmpeg -hide_banner -loglevel warning -nostdin \
             -re -t 1500 \
             -i video/mushaf_alfajr_25min.mp4 \
             -c:v libx264 -preset veryfast -b:v 400k -maxrate 500k -bufsize 1000k \
-            -pix_fmt yuv420p -g 30 -r 15 \
+            -pix_fmt yuv420p -g 60 -r 30 \
             -c:a aac -b:a 64k -ar 44100 -ac 2 \
             -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}"
           echo "stream ended cleanly at $(date -u +%H:%M:%S) UTC"

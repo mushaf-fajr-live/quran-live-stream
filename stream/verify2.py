@@ -67,7 +67,7 @@ def main():
     head = pcm(seg2, start=0, dur=2.0)
     joined = tail + head
     seam_src = pcm(audio, start=max(0, end1 - 2.0), dur=4.0)
-    seam_score = ncc(joined, seam_src)
+    seam_score = ncc(joined, seam_src)  # unreliable: AAC phase differs per segment, use seam.py
     # references: what a 100 ms hole and a 100 ms repeat would score
     hole = tail + pcm(audio, start=0, dur=0)  # placeholder, replaced below
     src_hole = pcm(audio, start=max(0, end1 - 2.0), dur=2.0)

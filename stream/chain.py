@@ -86,7 +86,7 @@ def ensure_media(audio='audio.m4a', bed='bed.mp4'):
         fg.append('[%s]copy[bed]' % prev)
         subprocess.check_call(['ffmpeg', '-y', '-v', 'error'] + inputs +
                               ['-filter_complex', ';'.join(fg), '-map', '[bed]',
-                               '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '700k',
+                               '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '3000k',
                                '-pix_fmt', 'yuv420p', '-g', '60', '-r', '30', bed])
         print('built %s (%.3f s)' % (bed, probe_duration(bed)))
 
@@ -180,8 +180,8 @@ def main():
            '-re', '-ss', '%.3f' % a.offset, '-t', '%.3f' % length, '-i', a.audio,
            '-filter_complex', '[0:v][1:v]overlay=0:0[sc];[sc]ass=%s[v]' % a.ass,
            '-map', '[v]', '-map', '2:a',
-           '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '600k',
-           '-maxrate', '700k', '-bufsize', '1400k', '-pix_fmt', 'yuv420p',
+           '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', '2500k',
+           '-maxrate', '2800k', '-bufsize', '5600k', '-pix_fmt', 'yuv420p',
            '-g', '60', '-r', '30', '-c:a', 'aac', '-b:a', '96k', '-ar', '44100',
            '-t', '%.3f' % length, '-progress', 'pipe:1', '-nostats'] + out
 

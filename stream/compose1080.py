@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""1080x1920 (portrait, YouTube vertical) composition for the مصحف الفجر live.
+Same design as compose.py, rebuilt for the taller frame and a stronger scrim."""
+import json, math, os, subprocess, sys, argparse, glob
+
+W, H = 1080, 1920
+CUR_Y = 1065
+TITLE_SZ = 204
+CRED_Y = 1902
+CRED_SZ = 33
+TITLE_LEN = 3.4
+FADE = 2.5
+MARGIN = 90
+SCRIM = 'scrim_1080x1920.png'
+
+def cl(s): return s.replace('{', '(').replace('}', ')')
+def fsize(t): return max(66, min(210, int(round(2080 / math.sqrt(max(len(t), 1))))))
+def block(t):
+    f = fsize(t); L = len(t)
+    lines = max(1, int(math.ceil(L * f / 7209.0)))
+    return f, lines, lines * f * 1.35
+def fmt(x):
+    x = max(0.0, x); h = int(x // 3600); m = int((x % 3600) // 60); s = x % 60
+    return "%d:%02d:%05.2f" % (h, m, s)
+
+def load_verses(root):
+    v = [(x['start'], x['end'], x['text']) for x in json.load(open(os.path.join(root, 't55_full.json')))]
+    v.sort(key=lambda z: z[0]); return v
+
+def build_ass(verses, out):
+    titles = [(0.0, 'سورة الرحمن')]
+    ev = [(0, 10**6, 'Credit', r'{\an2\pos(%d,%d)\fad(600,0)}تلاوة الشيخ محمد صديقي المنشاوي — ملكية عامة (Wikimedia Commons)' % (W//2, CRED_Y))]
+    for (ts, name) in titles:
+        ev.append((ts, ts + TITLE_LEN, 'Title', r'{\an5\fs%d\pos(%d,%d)\fad(450,600)}%s' % (TITLE_SZ, W//2, CUR_Y, name)))
+    def in_title(a, b):
+        out = []
+        for (ts, _) in titles:
+            t0, t1 = ts, ts + TITLE_LEN
+            if b <= t0 or a >= t1: out.append((a, b))
+            else:
+                if a < t0: out.append((a, t0))
+                if b > t1: out.append((t1, b))
+        return out
+    for i, (s, e, txt) in enumerate(verses):
+        f, lines, bh = block(txt); top = CUR_Y - bh / 2.0
+        for (x1, x2) in in_title(s, e):
+            if x2 - x1 > 0.05:
+                ev.append((x1, x2, 'Verse', r'{\an5\fs%d\move(%d,%d,%d,%d,0,320)\fad(300,220)}%s'
+                           % (f, W//2, int(CUR_Y+14), W//2, int(CUR_Y), cl(txt))))
+        for j, stylen in ((1, 'Prev1'), (2, 'Prev2')):
+            if i - j < 0: continue
+            _, _, ptxt = verses[i-j]
+            s1 = max(40, int(round(f*0.40))) if stylen == 'Prev1' else max(34, int(round(f*0.34)))
+            y = top - 66 - (0 if stylen == 'Prev1' else (max(40, int(round(f*0.40)))*1.45 + 33))
+            if y < 200: y = 200
+            nxt = verses[i][0]; nxt2 = verses[i+1][0] if i+1 < len(verses) else 10**6
+            for (x1, x2) in in_title(nxt, nxt2):
+                if x2 - x1 > 0.05:
+                    ev.append((x1, x2, stylen, r'{\an5\fs%d\pos(%d,%d)\fad(280,280)}%s' % (s1, W//2, int(y), cl(ptxt))))
+    ev.sort(key=lambda z: z[0])
+    head = '''[Script Info]
+ScriptType: v4.00+
+PlayResX: %d
+PlayResY: %d
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Verse,Noto Naskh Arabic,170,&H00EAF7FD,&H00EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,6,1,5,%d,%d,0,1
+Style: Prev1,Noto Naskh Arabic,68,&HCCEAF7FDHE6EAF7FD,&HCCEAF7FDHE6EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,120,120,0,1
+Style: Prev2,Noto Naskh Arabic,58,&H99EAF7FDHC0EAF7FD,&H99EAF7FDHC0EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,150,150,0,1
+Style: Title,Noto Naskh Arabic,204,&H00EAF7FD,&H00EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,6,1,5,120,120,0,1
+Style: Credit,Noto Naskh Arabic,%d,&H00FFFFFF,&H00FFFFFF,&H99000000,&H00000000,0,0,0,0,100,100,0,0,1,4,0,2,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+''' % (W, H, MARGIN, MARGIN, CRED_SZ)
+    lines = ["Dialogue: 0,%s,%s,%s,,0,0,0,,%s" % (fmt(a), fmt(b), st, tx) for a, b, st, tx in ev]
+    open(out, 'w').write(head + "\n".join(lines) + "\n")
+    print('ass events', len(lines))
+
+def run(cmd):
+    print('+', ' '.join(cmd[:8]), '...', flush=True)
+    if subprocess.run(cmd).returncode != 0: sys.exit('failed: %s' % cmd[0])
+
+def probe(p):
+    return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p]).strip())
+
+def build_bed(out='bed1080.mp4'):
+    segs = sorted(glob.glob('seg1080/b*.mp4'))
+    inputs = []
+    for s in segs: inputs += ['-i', s]
+    fg = []; prev = 'v0'; acc = probe(segs[0])
+    for i, s in enumerate(segs):
+        fg.append('[%d:v]fps=30,setsar=1[v%d]' % (i, i))
+    for i in range(1, len(segs)):
+        d = probe(segs[i]); off = max(0.0, acc - FADE); o = 'x%d' % i
+        fg.append('[%s][v%d]xfade=transition=fade:duration=%s:offset=%s[%s]' % (prev, i, FADE, round(off,3), o))
+        prev = o; acc = acc + d - FADE
+    fg.append('[%s]copy[bed]' % prev)
+    run(['ffmpeg','-y','-v','error'] + inputs + ['-filter_complex',';'.join(fg),'-map','[bed]',
+        '-c:v','libx264','-preset','ultrafast','-b:v','5M','-pix_fmt','yuv420p','-g','60','-r','30',out])
+    print('bed', probe(out))
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--duration', type=float, default=40)
+    ap.add_argument('--out', default='test1080.mp4')
+    ap.add_argument('--ass', default='stream1080.ass')
+    ap.add_argument('--bed', default='bed1080.mp4')
+    a = ap.parse_args()
+    build_ass(load_verses('.'), a.ass)
+    if not os.path.exists(a.bed): build_bed(a.bed)
+    if not os.path.exists('audio.m4a'):
+        open('al.txt','w').write("file 'a1.m4a'\nfile 'a2.m4a'\n")
+        run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i','al.txt','-c','copy','audio.m4a'])
+    run(['ffmpeg','-y','-v','error','-stream_loop','-1','-i',a.bed,'-loop','1','-i',SCRIM,'-i','audio.m4a',
+        '-filter_complex','[0:v]format=rgba[bg];[bg][1:v]overlay=0:0[sc];[sc]ass=%s[v]' % a.ass,
+        '-map','[v]','-map','2:a','-c:v','libx264','-preset','veryfast','-b:v','2500k','-maxrate','2800k',
+        '-bufsize','5600k','-pix_fmt','yuv420p','-g','60','-r','30','-c:a','aac','-b:a','128k','-t',str(a.duration),a.out])
+    print('wrote', a.out, probe(a.out))
+
+if __name__ == '__main__':
+    main()

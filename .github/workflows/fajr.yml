@@ -27,6 +27,11 @@ on:
         type: choice
         options: [facebook, youtube, both]
         default: facebook
+      shape:
+        description: "Frame shape: portrait 1080x1920 (Facebook), landscape 1920x1080 (YouTube)"
+        type: choice
+        options: [portrait, landscape]
+        default: portrait
   # CRON: uncomment the next two lines to run on a schedule
   # schedule:
   #   - cron: '17 3 * * *'   # 03:17 UTC = 05:17 Cairo (Egypt is UTC+2 in winter). Cron is always UTC.
@@ -63,7 +68,11 @@ jobs:
         if: ${{ inputs.render }}
         run: |
           set -euo pipefail
-          time python3 stream/compose.py --dir stream --duration "${{ inputs.duration }}"
+          if [ "${{ inputs.shape }}" = "landscape" ]; then
+            time python3 stream/compose169.py --dir stream --duration "${{ inputs.duration }}"
+          else
+            time python3 stream/compose.py --dir stream --duration "${{ inputs.duration }}"
+          fi
           ls -lh stream/live.mp4
 
       - name: Keep the rendered file

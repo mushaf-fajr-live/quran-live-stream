@@ -69,8 +69,8 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Verse,Noto Naskh Arabic,170,&H00EAF7FD,&H00EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,6,1,5,%d,%d,0,1
-Style: Prev1,Noto Naskh Arabic,46,&HCCEAF7FDHE6EAF7FD,&HCCEAF7FDHE6EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,120,120,0,1
-Style: Prev2,Noto Naskh Arabic,39,&H99EAF7FDHC0EAF7FD,&H99EAF7FDHC0EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,150,150,0,1
+Style: Prev1,Noto Naskh Arabic,52,&H00EAF7FD,&H00EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,3,1,5,120,120,0,1
+Style: Prev2,Noto Naskh Arabic,44,&H26EAF7FD,&H26EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,3,1,5,150,150,0,1
 Style: Title,Noto Naskh Arabic,204,&H00EAF7FD,&H00EAF7FD,&H00140F0A,&H00000000,0,0,0,0,100,100,0,0,1,6,1,5,120,120,0,1
 Style: Credit,Noto Naskh Arabic,%d,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,60,60,0,1
 

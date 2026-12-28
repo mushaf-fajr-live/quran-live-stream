@@ -1,0 +1,40 @@
+name: chain-test
+
+# Proves the chained-broadcast mechanism at compressed scale: two segments, the
+# second starting exactly where the first one's delivered audio ended.
+on:
+  workflow_dispatch:
+    inputs:
+      seg:
+        description: "Segment length in seconds"
+        default: "30"
+
+jobs:
+  chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg and the Arabic font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core
+
+      - name: Two chained segments against a local RTMP sink
+        run: |
+          set -euo pipefail
+          cd stream
+          SEG="${{ inputs.seg }}"
+          ( ffmpeg -hide_banner -loglevel error -listen 1 -i rtmp://127.0.0.1:1936/live/s1 -c copy -y out1.flv &
+            sleep 2
+            python3 chain.py --offset 0 --length "$SEG" --copy copy1.flv --target rtmp://127.0.0.1:1936/live/s1 | tee seg1.log
+            wait )
+          NEXT=$(grep -o '"next_offset": [0-9.]*' seg1.log | grep -o '[0-9.]*$')
+          echo "segment 1 delivered up to source $NEXT"
+          ( ffmpeg -hide_banner -loglevel error -listen 1 -i rtmp://127.0.0.1:1937/live/s2 -c copy -y out2.flv &
+            sleep 2
+            python3 chain.py --offset "$NEXT" --length "$SEG" --copy copy2.flv --target rtmp://127.0.0.1:1937/live/s2 | tee seg2.log
+            wait )
+          echo "=== verify ==="
+          python3 verify2.py audio.m4a out1.flv out2.flv 0 "$NEXT"

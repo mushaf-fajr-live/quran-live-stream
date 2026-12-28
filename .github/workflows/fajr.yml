@@ -19,6 +19,11 @@ on:
       duration:
         description: "Length in seconds"
         default: "3599.6"
+      target:
+        description: "Where to stream"
+        type: choice
+        options: [facebook, youtube, both]
+        default: facebook
   # CRON: uncomment the next two lines to run on a schedule
   # schedule:
   #   - cron: '17 3 * * *'   # 03:17 UTC = 05:17 Cairo (Egypt is UTC+2 in winter). Cron is always UTC.
@@ -28,13 +33,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 200
     steps:
-      - name: Check the secret exists
+      - name: Check the secrets exist
         if: ${{ inputs.stream }}
         env:
           FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
+          YT_STREAM_KEY: ${{ secrets.YT_STREAM_KEY }}
         run: |
-          if [ -z "${FB_STREAM_KEY}" ]; then
+          if [ "${{ inputs.target }}" != "youtube" ] && [ -z "${FB_STREAM_KEY}" ]; then
             echo "FB_STREAM_KEY is empty: add it under Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          if [ "${{ inputs.target }}" != "facebook" ] && [ -z "${YT_STREAM_KEY}" ]; then
+            echo "YT_STREAM_KEY is empty: add it under Settings > Secrets and variables > Actions"
             exit 1
           fi
 
@@ -70,12 +80,26 @@ jobs:
           gh run download --name live --dir stream
           ls -lh stream/live.mp4
 
-      - name: Stream
-        if: ${{ inputs.stream }}
+      - name: Stream to Facebook
+        if: ${{ inputs.stream && (inputs.target == 'facebook' || inputs.target == 'both') }}
         env:
           FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
         run: |
           set -euo pipefail
           ffmpeg -hide_banner -loglevel warning -nostdin -re -t "${{ inputs.duration }}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}"
-          echo "stream ended cleanly at $(date -u +%H:%M:%S) UTC"
+          echo "facebook stream ended cleanly at $(date -u +%H:%M:%S) UTC"
+
+      - name: Stream to YouTube
+        if: ${{ inputs.stream && (inputs.target == 'youtube' || inputs.target == 'both') }}
+        env:
+          YT_STREAM_KEY: ${{ secrets.YT_STREAM_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${YT_STREAM_KEY}" ]; then
+            echo "YT_STREAM_KEY is empty: add it under Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          ffmpeg -hide_banner -loglevel warning -nostdin -re -t "${{ inputs.duration }}" -i stream/live.mp4 \
+            -c copy -f flv "rtmps://a.rtmps.youtube.com:443/live2/${YT_STREAM_KEY}"
+          echo "youtube stream ended cleanly at $(date -u +%H:%M:%S) UTC"

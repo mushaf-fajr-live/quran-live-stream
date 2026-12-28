@@ -21,3 +21,21 @@ Current YouTube live entity: **_PJgOxD5tsA**
   for burned-in text, logos, timestamps, watermarks, buildings and people.
 - The composed background beds (`stream/bed*.mp4`, `stream/live.mp4`) are build artifacts,
   gitignored, and rebuilt by the render step.
+
+## The daily hour (YouTube)
+
+Owned by the live-operations agent, woken daily at 13:00 Cairo.
+
+1. Confirm title, description and privacy on the live entity before dispatching.
+2. Dispatch `fajr-live` fresh: `render=true, stream=true, target=youtube, shape=landscape,
+   duration=3599.6`. Never stream a stored artifact — a render that predates a segment change
+   puts rejected footage back on air.
+3. Post the page's first comment (salawat, then the three channel links, two messages) within a
+   minute of the broadcast starting, then read it back. Route: `/workspace/RUNBOOK-first-comment.md`.
+4. Confirm the run reached "Stream to YouTube" and that the watch page shows a live broadcast.
+
+Cost of one hour, measured 28 Dec 2026: about 61 runner minutes for a run that reuses a render
+(60 streaming + ~30 s setup), plus the render when it renders fresh. The repo is public, so
+minutes are free.
+
+Facebook stays at scheduled sessions and is not part of this loop.

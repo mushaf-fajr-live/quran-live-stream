@@ -51,3 +51,27 @@ Facebook stays at scheduled sessions and is not part of this loop.
 - The OAuth pricing must answer two things: exactly what is granted, and what the daily hour does if
   the refresh token is revoked or expires. If the answer is "the comment silently stops", the step
   needs a check that notices a missing comment, not a step that fails quietly.
+
+## Facebook audio: what the mute is and what to use next
+
+- 29 Dec: both 28 Dec Facebook entries (1:20 PM 12:07, 1:41 PM 57:48) carry Meta's banner
+  "Your video is muted in certain countries where Meta doesn't have music rights". That is Meta's
+  territorial licensing mute, not a copyright claim: the whole broadcast's audio is silent in the
+  territories where Meta holds no music licence, the video stays published, and there is no
+  distribution penalty elsewhere. No rights panel exists any more (Creator Studio is retired), so
+  no territory list can be read off an entry. The banner does not render in Business Suite's row,
+  insights, notifications, the watch page or the Page timeline for this agent.
+- 29 Dec: the 27 Dec reel (1:31, Aaqib Azeez CC0 murattal, ~115 views) carries no banner. The
+  comparison is not clean: that one is a reel with CC0 audio, the muted ones are lives with the
+  Minshawi Commons file, so the difference could be the audio, the format, or both.
+- Decision (main, 29 Dec 09:36): no separate test. The next real Facebook broadcast is the test and
+  it uses the Aaqib Azeez CC0 murattal instead of the Minshawi file. CC0 is the better bet, not a
+  proven fix. Only a live on that page settles it.
+- CC0 murattal source: Commons category "Recitations of the Qur'an by Aaqib Azeez". Check the
+  licence per file: the Murattal files are CC0, the Mujawwad Al-Asr is CC BY-SA and is out.
+- A ready-made 2:19 720x1280 sample with that audio and burned-in verses sits at
+  /workspace/fbtest/fb_test_small.mp4 (build script and verification frames beside it) for a fast
+  check if one is ever wanted.
+- Browser upload of a reel is blocked: Business Suite's reel composer exposes "Add video" as a div
+  with no input[type=file] in the DOM, so the browser tool cannot attach a file there. Facebook
+  broadcasts still go through the producer route described in NEXT-58a8bb44.md.

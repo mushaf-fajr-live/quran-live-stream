@@ -75,3 +75,12 @@ Facebook stays at scheduled sessions and is not part of this loop.
 - Browser upload of a reel is blocked: Business Suite's reel composer exposes "Add video" as a div
   with no input[type=file] in the DOM, so the browser tool cannot attach a file there. Facebook
   broadcasts still go through the producer route described in NEXT-58a8bb44.md.
+
+## Pre-render run for 30 Dec (and the loop from now on)
+
+- 30 Dec 12:20 Cairo: dispatched run **52729732452** render-only (render=true, stream=false,
+  target=youtube, shape=landscape, duration=3599.6). Job 163195936562. Render step running,
+  landscape (seg169). Expected to finish around 13:00-13:02, since a fresh hour takes ~40 min
+  (39m33s measured on 29 Dec).
+- The 13:00 wake streams from this run's artifact: render=false, stream=true, target=youtube,
+  shape=landscape, source_run=52729732452. Never fall back to an older artifact.

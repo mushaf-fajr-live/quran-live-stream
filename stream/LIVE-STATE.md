@@ -98,3 +98,28 @@ Facebook stays at scheduled sessions and is not part of this loop.
   permission" is on the wrong channel, and its key is the wrong key.
 - Studio flags the render's bitrate: ~3,076 Kbps against a recommended 6,800. Health reads Good and
   the picture is fine, but the render bitrate is the next thing to raise.
+
+## Channel guard: never stream with the wrong channel's key
+
+Two checks, both must pass before an hour is dispatched.
+
+1. Agent preflight (before reading or using any key). Open youtube.com/account in the browser and
+   read "Your channel". It must say مصحف الفجر for channel UCmnTHN6KGnP63ovB6ZDo0_Q. The Google
+   account owns several channels and the active one moves by itself, so this is read every time, not
+   assumed. If it shows another channel, switch it from "Add or manage your channel(s)" and read it
+   again. If it cannot be switched, abort and report the channel it actually found. Never copy a key
+   while the page shows a different channel.
+2. Workflow guard (runs first, before checkout or any stream). The workflow input `expect_channel`
+   defaults to UCmnTHN6KGnP63ovB6ZDo0_Q. The "Assert channel context" step compares sha256 of
+   YT_STREAM_KEY with the fingerprint recorded for that channel in the repository variable
+   CHANNEL_KEY_SHA256, formatted as "channelid hash;channelid hash". A missing entry or a mismatch
+   fails the job in under a second with `::error::ABORT ...` naming the expected channel and both
+   fingerprints, before any encoder starts.
+
+Proved on 30 Dec 2026: run 52750772220 was dispatched with expect_channel=UCguardselftest0000000000
+(a self-test entry whose recorded hash is all zeros). The job failed in "Assert channel context" at
+0 s with the ABORT message and never reached checkout, ffmpeg or the stream step.
+
+To add a channel: append "<its id> <sha256 of its stream key>" to CHANNEL_KEY_SHA256. The hash is
+computed from the key without printing it: copy the key in Studio, then
+`crypto.subtle.digest('SHA-256', ...)` on the clipboard text.

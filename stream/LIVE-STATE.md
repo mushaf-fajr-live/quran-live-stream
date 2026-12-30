@@ -1,7 +1,7 @@
 # Live state
 
-Current YouTube live entity: **_PJgOxD5tsA**
-(`https://studio.youtube.com/video/_PJgOxD5tsA/livestreaming`)
+Current YouTube live entity: **zH9H-_rZQno**
+(`https://studio.youtube.com/video/zH9H-_rZQno/livestreaming`)
 
 - As of 28 Dec 2026, 20:39 Cairo. The previous entity `yB6W6uQ_KFw` was deleted with the
   two-minute test broadcast and is dead; do not dispatch, bookmark or link against it.
@@ -84,3 +84,17 @@ Facebook stays at scheduled sessions and is not part of this loop.
   (39m33s measured on 29 Dec).
 - The 13:00 wake streams from this run's artifact: render=false, stream=true, target=youtube,
   shape=landscape, source_run=52729732452. Never fall back to an older artifact.
+
+## 30 Dec: the stream key was wrong, and how it was caught
+
+- The 13:00 dispatch pushed to the kids channel حكايات نونة, not to مصحف الفجر, because the key in
+  the YT_STREAM_KEY secret had been taken from a Studio session that was sitting on that channel.
+  Nothing was public on مصحف الفجر for 25 minutes; the entity _PJgOxD5tsA no longer exists.
+- The real entity is **zH9H-_rZQno**. The key was re-read from مصحف الفجر's own Live > Stream page
+  and written to YT_STREAM_KEY on 30 Dec at 13:34:59. The hour then went live at 13:37:30 and ran
+  from the 12:20 artifact, run 52738715194, 2,300 s.
+- Rule from now on: before reading or using any stream key, read the Studio avatar or
+  youtube.com/account and confirm the channel is مصحف الفجر. A session that says "You don't have
+  permission" is on the wrong channel, and its key is the wrong key.
+- Studio flags the render's bitrate: ~3,076 Kbps against a recommended 6,800. Health reads Good and
+  the picture is fine, but the render bitrate is the next thing to raise.

@@ -32,6 +32,9 @@ on:
         type: choice
         options: [portrait, landscape]
         default: portrait
+      expect_channel:
+        description: "Channel id the stream key must belong to (guards against a key taken from the wrong channel)"
+        default: "UCmnTHN6KGnP63ovB6ZDo0_Q"
   # CRON: uncomment the next two lines to run on a schedule
   # schedule:
   #   - cron: '17 3 * * *'   # 03:17 UTC = 05:17 Cairo (Egypt is UTC+2 in winter). Cron is always UTC.
@@ -55,6 +58,33 @@ jobs:
             echo "YT_STREAM_KEY is empty: add it under Settings > Secrets and variables > Actions"
             exit 1
           fi
+
+      # 30 Dec 2026: a run pushed a full hour to the wrong channel because the YT_STREAM_KEY secret
+      # held a key taken while Studio was sitting on another channel. The key is fine and persistent;
+      # the channel context is what moves. This step refuses to stream unless the key's fingerprint
+      # matches the channel this run says it is streaming to. Set CHANNEL_KEY_SHA256 (repository
+      # variable) as a list of "channel id + space + sha256 of that channel's stream key" pairs separated
+      # by semicolons, for example "UCmnTHN6KGnP63ovB6ZDo0_Q f362d1...". A missing entry fails loudly.
+      - name: Assert channel context
+        if: ${{ inputs.stream }}
+        env:
+          EXPECT_CHANNEL: ${{ inputs.expect_channel }}
+          KEY_MAP: ${{ vars.CHANNEL_KEY_SHA256 }}
+          YT_KEY: ${{ secrets.YT_STREAM_KEY }}
+        run: |
+          set -euo pipefail
+          computed=$(printf '%s' "${YT_KEY:-}" | sha256sum | awk '{print $1}')
+          # KEY_MAP format: "channelid hash;channelid hash" - no quoting to mangle in a web form.
+          expected=$(printf '%s' "${KEY_MAP:-}" | tr ';' '\n' | awk -v c="$EXPECT_CHANNEL" '$1==c{print $2; exit}')
+          if [ -z "$expected" ]; then
+            echo "::error::No stream-key fingerprint is recorded for channel $EXPECT_CHANNEL. Refusing to stream: the key's channel cannot be verified. Add its sha256 to the CHANNEL_KEY_SHA256 variable."
+            exit 1
+          fi
+          if [ "$computed" != "$expected" ]; then
+            echo "::error::ABORT: the YT_STREAM_KEY secret does not belong to channel $EXPECT_CHANNEL (fingerprint $computed, expected $expected). It is another channel's key. Nothing was streamed. Check youtube.com/account for the active channel before reading the key."
+            exit 1
+          fi
+          echo "Channel context OK: the stream key belongs to $EXPECT_CHANNEL"
 
       - uses: actions/checkout@v4
 

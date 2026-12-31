@@ -128,3 +128,8 @@ computed from the key without printing it: copy the key in Studio, then
   youtube). It started 16 minutes after the 12:15 wake because the wake was delivered late, so the
   render is expected to finish around 13:11, not 12:55. The 13:00 stream wake must wait for this
   run's artifact rather than falling back to anything older.
+
+- 31 Dec: hour live from 13:17:50 on entity **LhtAFCQ9zE4** (run 52954852162, stream-only from
+  artifact 52948611411, 3,599.6 s). Channel preflight passed, the workflow's "Assert channel
+  context" step passed, and the first comment was posted at 13:19-13:20 and read back from
+  @mushafalfajr.

@@ -1,7 +1,7 @@
 # Live state
 
-Current YouTube live entity: **zH9H-_rZQno**
-(`https://studio.youtube.com/video/zH9H-_rZQno/livestreaming`)
+Current YouTube live entity: **LhtAFCQ9zE4** (31 Dec 2026; the entity is recreated when the Stream tab is opened, so always read it from the URL)
+(`https://studio.youtube.com/video/LhtAFCQ9zE4/livestreaming`)
 
 - As of 28 Dec 2026, 20:39 Cairo. The previous entity `yB6W6uQ_KFw` was deleted with the
   two-minute test broadcast and is dead; do not dispatch, bookmark or link against it.

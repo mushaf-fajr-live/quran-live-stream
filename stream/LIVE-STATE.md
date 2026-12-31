@@ -123,3 +123,8 @@ Proved on 30 Dec 2026: run 52750772220 was dispatched with expect_channel=UCguar
 To add a channel: append "<its id> <sha256 of its stream key>" to CHANNEL_KEY_SHA256. The hash is
 computed from the key without printing it: copy the key in Studio, then
 `crypto.subtle.digest('SHA-256', ...)` on the clipboard text.
+
+- 31 Dec 12:31: render-only run **52948611411** dispatched (render=true, stream=false, landscape,
+  youtube). It started 16 minutes after the 12:15 wake because the wake was delivered late, so the
+  render is expected to finish around 13:11, not 12:55. The 13:00 stream wake must wait for this
+  run's artifact rather than falling back to anything older.

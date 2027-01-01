@@ -188,3 +188,9 @@ computed from the key without printing it: copy the key in Studio, then
   runner could not hold realtime while pushing 720p to YouTube. A one-off broadcast timed by `-t`
   therefore runs long by whatever the runner falls behind; budget for it instead of assuming the
   source length.
+
+- 1 Jan end state: the YouTube one-off khutba (entity 1AcSF4dYSMU) finished as a **full 20:39** video
+  (player duration 1,239 s, "Streamed"). The retried Facebook broadcast (1889601442357383) was still
+  live at 12:56 with 958 s of the 1,240 s source received - the GitHub runner pushes at roughly
+  0.6-0.65x realtime, so a `-t 1240` broadcast lasts about 32 minutes of wall time, not 21. Expected
+  end about 13:04; a check is set. **Budget the runner's realtime deficit** when timing any broadcast.

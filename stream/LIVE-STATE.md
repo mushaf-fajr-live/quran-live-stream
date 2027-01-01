@@ -194,3 +194,11 @@ computed from the key without printing it: copy the key in Studio, then
   live at 12:56 with 958 s of the 1,240 s source received - the GitHub runner pushes at roughly
   0.6-0.65x realtime, so a `-t 1240` broadcast lasts about 32 minutes of wall time, not 21. Expected
   end about 13:04; a check is set. **Budget the runner's realtime deficit** when timing any broadcast.
+
+- 1 Jan 13:05: the retried Facebook khutba finished. Run 53125847660 completed successfully in
+  34m 35s of wall time (12:30 to 13:05) for a 20:41 source - the runner held about 0.6x realtime, as
+  with the YouTube khutba run. The finished post is **19:56** long (1,196 s), so about 45 s of the
+  tail did not land; both comment messages are still on it. Facebook run cost of the realtime
+  deficit: the broadcast takes ~1.7x the source length and loses a few seconds at the end. If a
+  broadcast must be complete to the last second, give the ffmpeg step a duration above the source
+  length rather than exactly it.

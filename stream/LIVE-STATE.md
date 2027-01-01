@@ -178,3 +178,13 @@ computed from the key without printing it: copy the key in Studio, then
   **Flow that works for Facebook:** create the broadcast, read the key, update the secret, dispatch,
   press Go live when the preview appears, comment, then read the post back. The key must be written to
   the secret in the same pass it is read; do not reopen the producer page in between.
+
+- 1 Jan 12:36: the 12:15 pre-render wake was delivered late (12:36), so today's hour render was
+  dispatched then as run **53126623300** (render=true, stream=false, target=youtube, landscape,
+  duration 3599.6, expect_channel default). Channel preflight passed (youtube.com/account showed
+  مصحف الفجر). The job log shows `seg169/` inputs, confirming the 16:9 path. Expected artifact around
+  13:17; the 13:00 wake now waits for this run instead of falling back to an older artifact.
+  Note: the YouTube khutba run 53122385461 took 36m 3s to finish rather than 21 minutes, because the
+  runner could not hold realtime while pushing 720p to YouTube. A one-off broadcast timed by `-t`
+  therefore runs long by whatever the runner falls behind; budget for it instead of assuming the
+  source length.

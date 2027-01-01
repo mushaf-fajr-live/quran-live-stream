@@ -224,3 +224,10 @@ computed from the key without printing it: copy the key in Studio, then
   Also seen this afternoon: the Google account's active channel drifted to «حكايات نونة» between 13:34
   and 14:25 and Studio refused the مصحف الفجر pages. Switched back before any edit. Check
   youtube.com/account before every Studio edit, not only before stream work.
+
+- 1 Jan hour, end state: run **53132107520** completed successfully in 1h 1m 10s, and the broadcast
+  finished as a normal **60:04** video (player media 3,597 s, page length 3,604 s, isLiveNow false,
+  "Streamed 1h ago") - no padded tail, unlike the one-off khutba. So the slow delivery was specific to
+  the khutba runs (720p mp4 fetched over the network in the same job), not to the hour render artifact:
+  the hour's 1080p artifact streamed at essentially realtime. Both first-comment messages were posted
+  and read back at 13:31.

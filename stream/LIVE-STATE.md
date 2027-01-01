@@ -213,3 +213,14 @@ computed from the key without printing it: copy the key in Studio, then
   Note: the hour started 30 minutes late because the 12:15 wake arrived at 12:36 and the render took
   41 minutes. A late pre-render wake pushes the whole hour late; the render must start by about 12:15
   to have the artifact ready for 13:00.
+
+- 1 Jan 15:12: the khutba video on YouTube is still served as a live archive, not a finished video. The
+  public player response reports isLive true, isLiveNow true and lengthSeconds 0 three hours after the
+  encoder finished, while Studio's control room says "Stream Finished" and the watch page says "Chat is
+  disabled for this live stream". Because of that state the Editor keeps answering "The live stream is
+  being processed", so Trim & cut is not offered and the 13-minute padded tail cannot be removed yet.
+  Page metadata length is 34:02 against 20:40:22 of media. The trim stays pending until YouTube
+  publishes the archive.
+  Also seen this afternoon: the Google account's active channel drifted to «حكايات نونة» between 13:34
+  and 14:25 and Studio refused the مصحف الفجر pages. Switched back before any edit. Check
+  youtube.com/account before every Studio edit, not only before stream work.

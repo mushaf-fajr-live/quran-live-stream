@@ -139,7 +139,7 @@ jobs:
           ls -lh stream/live.mp4
 
       - name: Stream to Facebook
-        if: ${{ inputs.stream && (inputs.target == 'facebook' || inputs.target == 'both') }}
+        if: ${{ inputs.stream && inputs.target == 'facebook' }}
         env:
           FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
         run: |
@@ -154,7 +154,7 @@ jobs:
           echo "facebook stream ended cleanly at $(date -u +%H:%M:%S) UTC"
 
       - name: Stream to YouTube
-        if: ${{ inputs.stream && (inputs.target == 'youtube' || inputs.target == 'both') }}
+        if: ${{ inputs.stream && inputs.target == 'youtube' }}
         env:
           YT_STREAM_KEY: ${{ secrets.YT_STREAM_KEY }}
         run: |
@@ -168,3 +168,35 @@ jobs:
           ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://a.rtmps.youtube.com:443/live2/${YT_STREAM_KEY}"
           echo "youtube stream ended cleanly at $(date -u +%H:%M:%S) UTC"
+
+      # Both platforms at once. The two encoders run in parallel: Facebook in the background, YouTube in
+      # the foreground, then wait for Facebook. Running them as two sequential steps would put the page
+      # an hour behind the channel, so target=both must never use those steps.
+      - name: Stream to Facebook and YouTube together
+        if: ${{ inputs.stream && inputs.target == 'both' }}
+        env:
+          FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
+          YT_STREAM_KEY: ${{ secrets.YT_STREAM_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FB_STREAM_KEY}" ] || [ -z "${YT_STREAM_KEY}" ]; then
+            echo "Both stream keys are needed for target=both"
+            exit 1
+          fi
+          LIMIT=(-t "${{ inputs.duration }}")
+          if [ -n "${{ inputs.source_url }}" ]; then LIMIT=(); fi
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
+            -c copy -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}" \
+            > facebook-ffmpeg.log 2>&1 &
+          FB_PID=$!
+          echo "facebook encoder started as pid ${FB_PID} at $(date -u +%H:%M:%S) UTC"
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
+            -c copy -f flv "rtmps://a.rtmps.youtube.com:443/live2/${YT_STREAM_KEY}"
+          echo "youtube stream ended cleanly at $(date -u +%H:%M:%S) UTC"
+          if wait "${FB_PID}"; then
+            echo "facebook stream ended cleanly at $(date -u +%H:%M:%S) UTC"
+          else
+            echo "facebook encoder failed:"
+            tail -30 facebook-ffmpeg.log
+            exit 1
+          fi

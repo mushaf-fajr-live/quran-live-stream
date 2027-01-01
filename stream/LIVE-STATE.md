@@ -202,3 +202,14 @@ computed from the key without printing it: copy the key in Studio, then
   deficit: the broadcast takes ~1.7x the source length and loses a few seconds at the end. If a
   broadcast must be complete to the last second, give the ffmpeg step a duration above the source
   length rather than exactly it.
+
+- 1 Jan 13:30: the daily hour went live from render run **53126623300** (success, 40m 58s) as entity
+  **l47bwMW9bBU**, stream run **53132107520** (stream-only, target youtube, landscape, duration 3599.6,
+  source_run 53126623300). Channel preflight passed at 13:03 and again implicitly through the workflow
+  guard. The new entity had inherited the khutba's title, so the title and description were corrected
+  to «تلاوة مسجلة مسبقاً — سورة الرحمن | يس | الكهف | مصحف الفجر» before dispatch; Privacy Public.
+  Stream health read "Excellent" at 13:30:38. First comment posted at 13:31 as two messages and read
+  back from @mushafalfajr on the watch page.
+  Note: the hour started 30 minutes late because the 12:15 wake arrived at 12:36 and the render took
+  41 minutes. A late pre-render wake pushes the whole hour late; the render must start by about 12:15
+  to have the artifact ready for 13:00.

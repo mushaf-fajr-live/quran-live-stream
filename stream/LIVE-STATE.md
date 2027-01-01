@@ -244,3 +244,13 @@ computed from the key without printing it: copy the key in Studio, then
   and description, key read then written straight into FB_STREAM_KEY, Studio entity check, dispatch
   target=both duration 3620, Go live press at the preview, first comment on both, read back.
   First real run: 2 Jan.
+
+- 1 Jan 18:18: the khutba archive published (isLiveNow false, "Streamed", player media 1,239 s). There is
+  **no watchable tail**: seeking the player to 31:40 clamps to 20:37 and the player UI reads 20:38 total,
+  so a viewer watches the whole sermon and playback ends there. The 34:02 is only the page metadata
+  (lengthSeconds), and the Editor's Trim & cut timeline is the media itself (ends 20:40:22) with the
+  extra not present in it, so a trim would cut at most a second and change nothing. Left the video and
+  its comments as they are. The only way to change that metadata label is a fresh upload, which loses
+  the link and the comments.
+  Lesson: for a live archive, judge length by the player's media duration and the seek clamp, not by the
+  page metadata, before treating a padded length as a fault.

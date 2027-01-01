@@ -133,3 +133,26 @@ computed from the key without printing it: copy the key in Studio, then
   artifact 52948611411, 3,599.6 s). Channel preflight passed, the workflow's "Assert channel
   context" step passed, and the first comment was posted at 13:19-13:20 and read back from
   @mushafalfajr.
+
+- 1 Jan 2027: one-off Friday khutba (خطبة جمعة), urgent request from the user, on both platforms at
+  once. Source: archive.org item **alalbayt-2**, file `002.mp4`,
+  https://archive.org/download/alalbayt-2/002.mp4, CC **Public Domain Mark 1.0**, 1,241.5 s,
+  1280x720, 23 fps, h264 + aac. Full khutba at the Prophet's Mosque in Madinah by الشريف محمد بن
+  حسين الصمداني. Frames checked at 15 s, 400 s and 1000 s: no logos, no music, no third-party
+  branding. The licensed Egyptian khutbas found first (Kishk uploads) were a static card carrying a
+  third-party channel logo, which disqualifies them under the reuse rule.
+  The new workflow input `source_url` (commit 7fa3cb4) streams a direct mp4 URL as given and skips
+  the render and the artifact.
+  YouTube: entity **1AcSF4dYSMU**, title «خطبة الجمعة — المسجد النبوي الشريف | مصحف الفجر», Public.
+  Run **53122385461** (stream-only, target=youtube, source_url, duration 1240): "Assert channel
+  context" passed, encoder connected, live at 11:59:40. First comment posted 12:00 and read back
+  from @mushafalfajr (both messages).
+  Facebook: broadcast **1181468644478575**, live at 12:03,
+  https://www.facebook.com/watch/live/?v=1181468644478575. First comment posted as the page at 12:04
+  and 12:05, both messages, read back from the post.
+  **Facebook stream key trap (new):** run **53122517407** failed at 12:01 with
+  `Server error: Publish Rejected: Invalid URL` - the `FB_STREAM_KEY` repository secret was stale.
+  A Facebook stream key is issued per broadcast in Live Producer, so the repo secret cannot carry a
+  new broadcast; the key must be read from that day's Live Producer and used immediately. This
+  broadcast was carried by a local ffmpeg push (`-re -i 002.mp4 -c copy -f flv`) using the key read
+  from Live Producer minutes earlier, which connected and went live in seconds.

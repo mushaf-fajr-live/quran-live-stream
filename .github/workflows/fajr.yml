@@ -32,6 +32,9 @@ on:
         type: choice
         options: [portrait, landscape]
         default: portrait
+      source_url:
+        description: "Stream this file instead of the render (direct mp4 URL; skips render and artifact)"
+        default: ""
       expect_channel:
         description: "Channel id the stream key must belong to (guards against a key taken from the wrong channel)"
         default: "UCmnTHN6KGnP63ovB6ZDo0_Q"
@@ -113,8 +116,17 @@ jobs:
           path: stream/live.mp4
           retention-days: 2
 
+      - name: Fetch the source file
+        if: ${{ inputs.source_url != '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p stream
+          curl -fL --retry 3 --retry-delay 2 -o stream/live.mp4 "${{ inputs.source_url }}"
+          ls -lh stream/live.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,width,height -of default=nw=1 stream/live.mp4
+
       - name: Fetch the last rendered file
-        if: ${{ !inputs.render }}
+        if: ${{ !inputs.render && inputs.source_url == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

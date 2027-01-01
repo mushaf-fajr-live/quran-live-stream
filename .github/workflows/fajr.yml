@@ -144,7 +144,12 @@ jobs:
           FB_STREAM_KEY: ${{ secrets.FB_STREAM_KEY }}
         run: |
           set -euo pipefail
-          ffmpeg -hide_banner -loglevel warning -nostdin -re -t "${{ inputs.duration }}" -i stream/live.mp4 \
+          # A one-off source (source_url) is streamed to its own end: EOF ends it, so the encoder can
+          # never cut the tail off by running out of duration while behind realtime. Everything else
+          # keeps the fixed -t limit so a scheduled hour stops on time.
+          LIMIT=(-t "${{ inputs.duration }}")
+          if [ -n "${{ inputs.source_url }}" ]; then LIMIT=(); fi
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}"
           echo "facebook stream ended cleanly at $(date -u +%H:%M:%S) UTC"
 
@@ -158,6 +163,8 @@ jobs:
             echo "YT_STREAM_KEY is empty: add it under Settings > Secrets and variables > Actions"
             exit 1
           fi
-          ffmpeg -hide_banner -loglevel warning -nostdin -re -t "${{ inputs.duration }}" -i stream/live.mp4 \
+          LIMIT=(-t "${{ inputs.duration }}")
+          if [ -n "${{ inputs.source_url }}" ]; then LIMIT=(); fi
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://a.rtmps.youtube.com:443/live2/${YT_STREAM_KEY}"
           echo "youtube stream ended cleanly at $(date -u +%H:%M:%S) UTC"

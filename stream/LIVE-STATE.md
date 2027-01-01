@@ -156,3 +156,14 @@ computed from the key without printing it: copy the key in Studio, then
   new broadcast; the key must be read from that day's Live Producer and used immediately. This
   broadcast was carried by a local ffmpeg push (`-re -i 002.mp4 -c copy -f flv`) using the key read
   from Live Producer minutes earlier, which connected and went live in seconds.
+
+- 1 Jan, correction on the Facebook side of the khutba: the broadcast **ended after 3:18**, not the full
+  20:41. The encoder was a local ffmpeg push from the agent sandbox (needed because the Actions run had
+  failed on the stale stream key); the sandbox paused and restarted at 12:06 and killed it, and Facebook
+  ended the broadcast when the feed stopped. The page now carries a "Recorded live" 3:18 fragment at
+  https://www.facebook.com/watch/live/?v=1181468644478575 with both comment messages on it. YouTube was
+  unaffected (GitHub-hosted encoder) and ran the full sermon.
+  **Rule from this:** a page broadcast must never be carried by a process in the agent sandbox. Facebook
+  goes out through a GitHub Actions run with a key read from Live Producer immediately before the
+  dispatch, and the run is watched. A local push is acceptable only for a throwaway test that never
+  touches the page.

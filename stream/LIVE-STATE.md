@@ -167,3 +167,14 @@ computed from the key without printing it: copy the key in Studio, then
   goes out through a GitHub Actions run with a key read from Live Producer immediately before the
   dispatch, and the run is watched. A local push is acceptable only for a throwaway test that never
   touches the page.
+
+- 1 Jan, Facebook retry (same day, on main's instruction): new broadcast **1889601442357383**, live at
+  12:31, https://www.facebook.com/watch/live/?v=1889601442357383, title «خطبة الجمعة — المسجد النبوي
+  الشريف», Public, full 20:41 khutba. Key read from Live Producer at 12:29, written straight into the
+  repo secret FB_STREAM_KEY, then workflow run **53125847660** dispatched (stream=true, render=false,
+  duration 1240, source_url the archive.org file). Both first-comment messages posted as the page at
+  12:32 and read back. The 3:18 fragment (1181468644478575) was then deleted from its live dashboard
+  ("Delete video & return to Feed") and the old link confirmed dead.
+  **Flow that works for Facebook:** create the broadcast, read the key, update the secret, dispatch,
+  press Go live when the preview appears, comment, then read the post back. The key must be written to
+  the secret in the same pass it is read; do not reopen the producer page in between.

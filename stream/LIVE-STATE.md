@@ -231,3 +231,16 @@ computed from the key without printing it: copy the key in Studio, then
   the khutba runs (720p mp4 fetched over the network in the same job), not to the hour render artifact:
   the hour's 1080p artifact streamed at essentially realtime. Both first-comment messages were posted
   and read back at 13:31.
+
+- 1 Jan 16:56: the daily hour is now teed to both platforms, on main's instruction. Workflow change
+  **28570db**: a new "Stream to Facebook and YouTube together" step for target=both runs the two
+  encoders in parallel (Facebook backgrounded, YouTube in front, then `wait` on Facebook), because the
+  two single-platform steps run sequentially and target=both would have put the page an hour behind the
+  channel. The single-platform steps now only fire for their own target.
+  Schedule moved for slack: the pre-render wake is **12:00 daily** (was 12:15) so a 40-minute render
+  lands by about 12:45, and the dual-platform hour wake is **12:50 daily** (was 13:00) so the Facebook
+  key refresh, the Studio entity check and the dispatch are all done by 13:00. The hour wake carries the
+  full order of work: channel preflight, render run from this file, Live Producer broadcast with title
+  and description, key read then written straight into FB_STREAM_KEY, Studio entity check, dispatch
+  target=both duration 3620, Go live press at the preview, first comment on both, read back.
+  First real run: 2 Jan.

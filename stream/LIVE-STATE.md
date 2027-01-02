@@ -277,3 +277,12 @@ computed from the key without printing it: copy the key in Studio, then
   region), the account has 1, and its creator tools show only video and photo upload - no LIVE entry,
   so no RTMP key for our encoder. Renaming to مصحف الفجر is possible (@mushafalfajr is free on TikTok);
   username changes are limited to once per 30 days, so it waits on the user's word.
+
+- 2 Jan 11:34: TikTok account renamed to **@mushafalfajr** (display name مصحف الفجر, Arabic bio). The
+  username is locked until 1 Feb 2027 and the nickname cooldown reads 9 Jan. Pressing LIVE, as the user
+  asked: the Go LIVE button on tiktok.com/live opens "Open LIVE Studio" plus a Download LIVE Studio
+  page - TikTok live is a desktop app, not a browser page - and Creator tools > LIVE Center opens but
+  says "Get your LIVE access and start building an audience today!" with every LIVE metric empty and no
+  recordings. So the account has no LIVE access and no stream key exists for our encoder. The profile
+  still shows twelve AI-tools clips and a lantern avatar under the مصحف الفجر name; both wait on the
+  user's word.

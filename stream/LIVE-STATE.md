@@ -254,3 +254,14 @@ computed from the key without printing it: copy the key in Studio, then
   the link and the comments.
   Lesson: for a live archive, judge length by the player's media duration and the seek clamp, not by the
   page metadata, before treating a padded length as a fault.
+
+- 2 Jan 11:23: TikTok check, on the user's ask to take مصحف الفجر live there. Findings:
+  no مصحف الفجر account exists publicly (tiktok.com/@mushafalfajr returns "Couldn't find this
+  account"); the vault entry "TikTok mushafalfajr" holds 0himsu@mail.instinct.com and TikTok answers
+  "Account doesn't exist" for it; the other four TikTok vault entries use vortex20252@gmail.com (three)
+  and ahmedg9c4@gmail.com, and one sign-in attempt with vortex20252@gmail.com returned "Username or
+  password doesn't match our records" - stopped after one attempt to avoid a lockout. The browser is not
+  signed in to TikTok. Public user search found lookalike handles (sirwatareekh 564 followers,
+  hekayat_akher_elleil 2,007, hkayat.akher.ellel 1,660) that cannot be confirmed as ours from outside.
+  Note for later: TikTok LIVE, and the RTMP key an encoder needs, requires 1,000 followers, so live may
+  not be available on the account at all. Waiting on the user for the handle or a working credential.

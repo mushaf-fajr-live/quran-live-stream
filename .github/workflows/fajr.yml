@@ -39,7 +39,7 @@ on:
         description: "Test render: download this audio and use it instead of the recitation (Content ID check)"
         default: ""
       hour_set:
-        description: "Which hour to render: A (Rahman, Yasin, Kahf) or B (Kahf, Rahman, Yasin)"
+        description: "Which hour to render: A (Minshawi, verses), B (Minshawi, verses), C (Aaqib Azeez CC0, title cards, no verse text)"
         default: "A"
       loop:
         description: "Loop the file until duration is reached (for a live longer than the file)"
@@ -116,7 +116,9 @@ jobs:
             ffprobe -v error -show_entries format=duration -of default=nw=1 stream/test_audio.mp3
             time python3 stream/compose_test.py --dir stream --duration "${{ inputs.duration }}"
           elif [ "${{ inputs.shape }}" = "landscape" ]; then
-            if [ "${{ inputs.hour_set }}" = "B" ]; then
+            if [ "${{ inputs.hour_set }}" = "C" ]; then
+              time python3 stream/compose_c.py --dir stream --duration "${{ inputs.duration }}"
+            elif [ "${{ inputs.hour_set }}" = "B" ]; then
               time python3 stream/compose169b.py --dir stream --duration "${{ inputs.duration }}"
             else
               time python3 stream/compose169.py --dir stream --duration "${{ inputs.duration }}"

@@ -332,3 +332,19 @@ computed from the key without printing it: copy the key in Studio, then
   Lesson for the next swap: a 60-minute hour B render takes 53 minutes, not 41, so the render has to be
   dispatched by about 11:58 for a 12:52 boundary, and the boundary itself should be planned as a
   two-minute gap rather than a seamless cut.
+
+- 2 Jan 13:28-13:50: **YouTube suspended the stream for a copyright match.** The notice email landed at
+  13:28 Cairo ("Due to a copyright match, your stream was interrupted"). Read off the platform at 13:50:
+  the public watch page of B-La4fDMqj4 shows **"Stream unavailable — Stream suspended for policy
+  violations"**, while Studio's Live row still reads "Live now", Public, with no notice against it, and
+  the video's own **Claims tab reads "No claims were found in this video"**. The channel's Content
+  detection > Copyright page shows nothing for takedowns. So the suspension is real for viewers and the
+  claim detail is not yet visible in Studio; for a live broadcast the claim normally attaches when the
+  broadcast ends, so it is to be read from the Claims tab after the stream stops.
+  Facebook was unaffected and still live at 13:50; the two platforms are independent streams.
+  Prime suspect, to be confirmed from the claim rather than assumed: the **recitation audio**. Facebook
+  muted earlier broadcasts carrying this same Minshawi recording for "territorial licensing", which is a
+  rights-holder action on the recording, and the Commons footage had run for hours before without a match.
+  Consequence for the fix: re-uploading or restarting with the same file will be suspended again, because
+  YouTube re-enables a stream only once the matched material stops being sent and our file loops. A
+  durable fix needs a different recitation recording, tested on a private stream before it goes public.

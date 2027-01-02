@@ -315,3 +315,20 @@ computed from the key without printing it: copy the key in Studio, then
 - 2 Jan 12:00: the two daily wakes (12:00 pre-render, 12:50 dual-platform hour) were **deleted** because
   they collide with today's two-hour live, which runs to about 13:52. They are to be re-created with a
   guard line ("if a live is already running today, skip") from the 12:45 swap wake.
+
+- 2 Jan 12:49-12:56: **hour A to hour B swap, and neither live dropped.** The hour B render (run
+  53281516352) finished at 12:51 in 53m 10s - longer than hour A's 41 minutes because it burns in
+  three surahs' verses (2416 ass events instead of about 240). Then, in order: cancelled the hour A
+  encoders (53280752741 Facebook, 53281230858 YouTube, both read back as Cancelled), and dispatched
+  run **53287355676** with render=false, stream=true, **target=both**, duration 3600, loop=true,
+  source_run=53281516352, which streams hour B to both platforms from the two parallel encoders.
+  Read off the platforms afterwards: **Facebook kept the same post** (2596275894230955, still LIVE,
+  same URL, 1 comment) and **YouTube kept the same watch id** (B-La4fDMqj4, isLive true, chat intact
+  with both first-comment messages). Both players were showing الكهف verses, i.e. hour B, on the same
+  posts the audience was already watching.
+  So the reconnect does not end either broadcast: Facebook holds the post through the gap and YouTube
+  keeps the same id. The gap was about 2 minutes, the time the new job needs to download the 1.1 GB
+  artifact before its encoders connect.
+  Lesson for the next swap: a 60-minute hour B render takes 53 minutes, not 41, so the render has to be
+  dispatched by about 11:58 for a 12:52 boundary, and the boundary itself should be planned as a
+  two-minute gap rather than a seamless cut.

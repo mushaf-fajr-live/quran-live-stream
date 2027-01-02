@@ -265,3 +265,15 @@ computed from the key without printing it: copy the key in Studio, then
   hekayat_akher_elleil 2,007, hkayat.akher.ellel 1,660) that cannot be confirmed as ours from outside.
   Note for later: TikTok LIVE, and the RTMP key an encoder needs, requires 1,000 followers, so live may
   not be available on the account at all. Waiting on the user for the handle or a working credential.
+
+- 2 Jan 11:26: TikTok account recovered. The one real account is **@hakayatakherelleil** on
+  vortex20252@gmail.com - the dormant حكايات آخر الليل one, 1 follower, 1 like, 52 following. The
+  handle came from two account.tiktok.com mails in that Gmail in December that address the account by
+  name; the other vault TikTok entries are dead (the mushafalfajr entry points at
+  0himsu@mail.instinct.com, which TikTok says does not exist). All stored TikTok passwords were stale,
+  so access was recovered through the email reset: code sent to the Gmail, read from the mailbox, new
+  password generated into the vault entry "TikTok - حكايات آخر الليل" (copy link given to the user).
+  **Live is not available on it**: TikTok's help requires 1,000 followers to go LIVE (may vary by
+  region), the account has 1, and its creator tools show only video and photo upload - no LIVE entry,
+  so no RTMP key for our encoder. Renaming to مصحف الفجر is possible (@mushafalfajr is free on TikTok);
+  username changes are limited to once per 30 days, so it waits on the user's word.

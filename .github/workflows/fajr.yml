@@ -35,6 +35,10 @@ on:
       source_url:
         description: "Stream this file instead of the render (direct mp4 URL; skips render and artifact)"
         default: ""
+      loop:
+        description: "Loop the file until duration is reached (for a live longer than the file)"
+        type: boolean
+        default: false
       expect_channel:
         description: "Channel id the stream key must belong to (guards against a key taken from the wrong channel)"
         default: "UCmnTHN6KGnP63ovB6ZDo0_Q"
@@ -149,7 +153,9 @@ jobs:
           # keeps the fixed -t limit so a scheduled hour stops on time.
           LIMIT=(-t "${{ inputs.duration }}")
           if [ -n "${{ inputs.source_url }}" ]; then LIMIT=(); fi
-          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
+          LOOP=()
+          if [ "${{ inputs.loop }}" = "true" ]; then LOOP=(-stream_loop -1); fi
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" "${LOOP[@]}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}"
           echo "facebook stream ended cleanly at $(date -u +%H:%M:%S) UTC"
 
@@ -165,7 +171,9 @@ jobs:
           fi
           LIMIT=(-t "${{ inputs.duration }}")
           if [ -n "${{ inputs.source_url }}" ]; then LIMIT=(); fi
-          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
+          LOOP=()
+          if [ "${{ inputs.loop }}" = "true" ]; then LOOP=(-stream_loop -1); fi
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" "${LOOP[@]}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://a.rtmps.youtube.com:443/live2/${YT_STREAM_KEY}"
           echo "youtube stream ended cleanly at $(date -u +%H:%M:%S) UTC"
 
@@ -185,12 +193,14 @@ jobs:
           fi
           LIMIT=(-t "${{ inputs.duration }}")
           if [ -n "${{ inputs.source_url }}" ]; then LIMIT=(); fi
-          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
+          LOOP=()
+          if [ "${{ inputs.loop }}" = "true" ]; then LOOP=(-stream_loop -1); fi
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" "${LOOP[@]}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://live-api-s.facebook.com:443/rtmp/${FB_STREAM_KEY}" \
             > facebook-ffmpeg.log 2>&1 &
           FB_PID=$!
           echo "facebook encoder started as pid ${FB_PID} at $(date -u +%H:%M:%S) UTC"
-          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" -i stream/live.mp4 \
+          ffmpeg -hide_banner -loglevel warning -nostdin -re "${LIMIT[@]}" "${LOOP[@]}" -i stream/live.mp4 \
             -c copy -f flv "rtmps://a.rtmps.youtube.com:443/live2/${YT_STREAM_KEY}"
           echo "youtube stream ended cleanly at $(date -u +%H:%M:%S) UTC"
           if wait "${FB_PID}"; then

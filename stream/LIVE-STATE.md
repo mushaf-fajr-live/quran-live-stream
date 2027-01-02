@@ -286,3 +286,32 @@ computed from the key without printing it: copy the key in Studio, then
   recordings. So the account has no LIVE access and no stream key exists for our encoder. The profile
   still shows twelve AI-tools clips and a lantern avatar under the مصحف الفجر name; both wait on the
   user's word.
+
+- 2 Jan 11:51-11:55: **two-hour live on both platforms** on the user's "two hours, now" ask, then
+  "YouTube too". Facebook: new broadcast **2596275894230955**, key read from Live Producer at 11:49 and
+  written into FB_STREAM_KEY, encoder run **53280752741** (stream=true, render=false, duration 7300,
+  source_run 53126623300, loop=true), Go live pressed 11:51:58.
+  YouTube: account had drifted to «حكايات آخر الليل» again, switched back to مصحف الفجر; the Stream
+  control room already held the title, description and Public visibility, so only a dispatch was needed:
+  run **53281230858** (target=youtube, duration 7300, loop=true), live at 11:55 as **B-La4fDMqj4**.
+  Live URLs: https://www.facebook.com/watch/live/?v=2596275894230955 and
+  https://www.youtube.com/watch?v=B-La4fDMqj4
+
+- 2 Jan 12:00: **hour A has verses only in its first 9 minutes.** compose169.py loads only
+  t55_full.json (الرحمن, 0-532 s) while the audio track is the full 60 minutes (a1 = الرحمن+يس,
+  1484.8 s; a2 = الكهف, 2115.3 s; audio.m4a = 3600.1 s). Read off the live at 8 minutes: Rahman
+  verse «لَمْ يَطْمَثْهُنَّ إِنسٌ قَبْلَهُمْ وَلَا جَانٌّ» on screen, and nothing after 532 s. So 51
+  minutes of the hour carry footage and the credit line with no verse text. Hour B fixes this.
+
+- 2 Jan 11:58: **hour B** built on main's instruction ("the second hour must carry different surahs"),
+  commit **9d26e14**: stream/compose169b.py plays **الكهف, then الرحمن, then يس** (audioB.m4a =
+  a2 then a1) and burns in all three surahs' verses at their real offsets (0, 2115.344, 2647.344), with
+  the surah title card at each boundary and no prev-verse carry-over across a boundary. New workflow
+  input **hour_set** (A default, B selects compose169b.py). Render run for hour B dispatched 11:58 with
+  hour_set=B, duration 3600, shape=landscape.
+  The swap at the hour boundary needs the encoder to reconnect, so Facebook should keep the same post
+  and YouTube may end the broadcast; that boundary is to be tested and reported as it happens, not assumed.
+
+- 2 Jan 12:00: the two daily wakes (12:00 pre-render, 12:50 dual-platform hour) were **deleted** because
+  they collide with today's two-hour live, which runs to about 13:52. They are to be re-created with a
+  guard line ("if a live is already running today, skip") from the 12:45 swap wake.

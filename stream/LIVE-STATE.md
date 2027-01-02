@@ -348,3 +348,24 @@ computed from the key without printing it: copy the key in Studio, then
   Consequence for the fix: re-uploading or restarting with the same file will be suspended again, because
   YouTube re-enables a stream only once the matched material stops being sent and our file loops. A
   durable fix needs a different recitation recording, tested on a private stream before it goes public.
+
+- 2 Jan 14:11-14:14: **end of the two-hour live, and the claim hunt.** Facebook finished as a normal
+  video, player length **2:01:42**, no LIVE badge, the page's comment still there. YouTube finished as a
+  **59:58** public replay, "Streamed", with the last 28 minutes suspended from 13:28.
+  Claim hunt result: **Studio shows nothing**. The video's Claims tab reads "No claims were found in this
+  video", the channel's Content detection > Copyright page shows no takedowns and points at the video
+  list, the video details page has no Restrictions/Blocked/Copyright row, and the Live list "Notices"
+  column reads "—". So the suspension is real to viewers while the owner-facing claim record is absent;
+  for a live, an interruption from a copyright match does not appear to persist as a claim on the video.
+- 2 Jan 14:02-14:09: **first Content ID test with the candidate reciter.** Wikimedia Commons has a
+  category of recitations by عاقب عزيز (Aaqib Azeez) whose own description states the files are CC0 and
+  "NOT registered with YouTube Content ID"; he has الكهف 39:20, يس 19:47, الرحمن 11:23 (Murattal), enough
+  for a full hour. Workflow commit **d6dac57** adds an `audio_url` input and `stream/compose_test.py` that
+  renders a short clip of any supplied audio over our bed with no verse text. Test run 53294142101 streamed
+  300 s of his يس to a **Private** stream entity (video **nhTwxj2ONQ8**, 5:01). Its Claims tab also reads
+  "No claims were found in this video" - but so does the suspended live, so an empty Claims tab proves
+  nothing either way. The decisive test is a 20-30 minute private stream watched for an interruption,
+  since the suspended stream ran 93 minutes before the match.
+  Housekeeping: the stream entity's visibility was set to Private for the test and **restored to Public at
+  14:13** (Edit settings > Visibility > Public, read back as Public). The Private route for the visibility
+  radio is a custom component, not an input[type=radio]; it is selected by clicking the label text.

@@ -35,6 +35,9 @@ on:
       source_url:
         description: "Stream this file instead of the render (direct mp4 URL; skips render and artifact)"
         default: ""
+      hour_set:
+        description: "Which hour to render: A (Rahman, Yasin, Kahf) or B (Kahf, Rahman, Yasin)"
+        default: "A"
       loop:
         description: "Loop the file until duration is reached (for a live longer than the file)"
         type: boolean
@@ -106,7 +109,11 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ inputs.shape }}" = "landscape" ]; then
-            time python3 stream/compose169.py --dir stream --duration "${{ inputs.duration }}"
+            if [ "${{ inputs.hour_set }}" = "B" ]; then
+              time python3 stream/compose169b.py --dir stream --duration "${{ inputs.duration }}"
+            else
+              time python3 stream/compose169.py --dir stream --duration "${{ inputs.duration }}"
+            fi
           else
             time python3 stream/compose.py --dir stream --duration "${{ inputs.duration }}"
           fi

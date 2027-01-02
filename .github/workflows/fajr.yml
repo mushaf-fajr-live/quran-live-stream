@@ -35,6 +35,9 @@ on:
       source_url:
         description: "Stream this file instead of the render (direct mp4 URL; skips render and artifact)"
         default: ""
+      audio_url:
+        description: "Test render: download this audio and use it instead of the recitation (Content ID check)"
+        default: ""
       hour_set:
         description: "Which hour to render: A (Rahman, Yasin, Kahf) or B (Kahf, Rahman, Yasin)"
         default: "A"
@@ -108,7 +111,11 @@ jobs:
         if: ${{ inputs.render }}
         run: |
           set -euo pipefail
-          if [ "${{ inputs.shape }}" = "landscape" ]; then
+          if [ "${{ inputs.audio_url }}" != "" ]; then
+            curl -fL --retry 3 --retry-delay 2 -o stream/test_audio.mp3 "${{ inputs.audio_url }}"
+            ffprobe -v error -show_entries format=duration -of default=nw=1 stream/test_audio.mp3
+            time python3 stream/compose_test.py --dir stream --duration "${{ inputs.duration }}"
+          elif [ "${{ inputs.shape }}" = "landscape" ]; then
             if [ "${{ inputs.hour_set }}" = "B" ]; then
               time python3 stream/compose169b.py --dir stream --duration "${{ inputs.duration }}"
             else
